@@ -4,6 +4,7 @@ Others have or are attempting to make PWM tools usable with Klipper in a CNC or 
 
 However, there is a mode of laser and tools usage that Klipper already almost supports: PPI mode.
 
+## How it works
 My fork currently abuses the code for steppers to do PPI modes.
 
 Simply put, for a given move:
@@ -19,11 +20,22 @@ Like extruder moves, laser moves may require slowing the XYZ motion.
 
 If that minimum time is greater than the `move.min_move_t`, then we calculate a new velocity and call `move.limit_speed()`
 
-Pros:
+## Incorporated changes
+* Adds an `S` parameter to Gcode, for laser power
+* Differentiates between G0 and G1, for non-firing and firing moves, respectively
+  * I also added a change to `extras/gcode_arcs.py` so it would not bypass the chain of handlers
+    so I can laser cute little circles if I want
+* Added a `kinematics/laser_ppi.py`, which adds a kinematic PPI-mode tool
+* Added that tool to `toolhead.py`
+* Added some basic variables into `toolhead.Move` for a laser
+* Added a console command and a firmware method to change the step_pulse_ticks of a stepper during run-time.
+* Added a basic `config/example-laser.cfg`
+
+## Pros
 * It works with minimal changes to the existing code.
 * Output is proportionally ramped to movement, no extra burning at the end of moves.
 
-Current drawbacks:
+## Cons
 * Many, many ways to throw an error, because I am abusing the stepper code.
   * Having too high a PPI
   * Not enough time between pulses
